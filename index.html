@@ -3,308 +3,411 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام المبيعات | محمد العربي</title>
+    <title>نظام التنفيذ اليومي | محمد العربي</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app-container">
-        <!-- Header -->
-        <header class="main-header">
-            <div class="header-content">
-                <h1 class="logo">🚀 محمد العربي</h1>
-                <span class="tagline">نظام المبيعات المتكامل</span>
+        <!-- 1) HERO / DAILY GOAL -->
+        <header class="hero-section">
+            <div class="hero-content">
+                <h1 class="main-title">نظام التنفيذ اليومي لمحمد العربي</h1>
+                <p class="subtitle">نظام تشغيلي يومي مخصص لإنشاء المتاجر الإلكترونية وتسويقها</p>
+                
+                <div class="daily-goal-card">
+                    <p class="goal-text">تحريك كل عميل للأمام + نشر فيديوين + دفع خط المبيعات + تطوير المعرفة</p>
+                    <span class="direct-note">ابدأ أول ما تصحى. لا تفتح الجوال عبث.</span>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-label">نسبة الإنجاز</span>
+                        <span id="overall-progress" class="kpi-value">0%</span>
+                        <div class="mini-progress-bar"><div id="progress-fill" class="fill"></div></div>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">الفيديوهات</span>
+                        <span id="videos-count" class="kpi-value">0 / 2</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">الرسائل</span>
+                        <span id="messages-count" class="kpi-value">0 / 20</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">العملاء المتحركين</span>
+                        <span id="moved-leads" class="kpi-value">0</span>
+                    </div>
+                </div>
+                <div id="smart-message" class="smart-message">ركز أكثر 💪</div>
             </div>
         </header>
 
-        <!-- Main Dashboard -->
-        <main class="dashboard">
-            <!-- 1. Daily Score Section -->
-            <section id="daily-score" class="dashboard-section">
-                <div class="section-header">
-                    <h2>📊 النتيجة اليومية</h2>
+        <!-- STICKY FOCUS TIMER BAR -->
+        <div id="focus-timer-bar" class="focus-timer-bar">
+            <div class="timer-content">
+                <span class="timer-status">وضع التنفيذ: <span id="timer-display">60:00</span></span>
+                <div class="timer-controls">
+                    <button id="start-timer" class="btn-timer">ابدأ</button>
+                    <button id="reset-timer" class="btn-timer secondary">إعادة</button>
                 </div>
-                <div class="score-grid">
-                    <div class="score-card">
-                        <span class="score-label">إنجاز المهام</span>
-                        <div class="score-value">
-                            <span id="tasks-percentage">0%</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div id="tasks-progress" class="progress-bar"></div>
-                        </div>
-                    </div>
-                    <div class="score-card">
-                        <span class="score-label">عملاء اليوم</span>
-                        <div class="score-value">
-                            <span id="leads-today">0</span>
-                        </div>
-                    </div>
-                    <div class="score-card">
-                        <span class="score-label">المحادثات</span>
-                        <div class="score-value">
-                            <span id="conversations-count">0</span>
-                        </div>
-                    </div>
-                    <div class="score-card">
-                        <span class="score-label">صفقات قيد التفاوض</span>
-                        <div class="score-value">
-                            <span id="deals-progress">0</span>
-                        </div>
+            </div>
+        </div>
+
+        <main class="execution-grid">
+            <!-- 2) BLOCK 1 — DEEP WORK -->
+            <section id="block-1" class="block-card deep-work">
+                <div class="block-header">
+                    <div class="title-group">
+                        <span class="block-num">1</span>
+                        <h2>العمل العميق</h2>
+                        <span class="duration-badge">2.5–3 ساعات</span>
                     </div>
                 </div>
-                <div id="dynamic-message" class="dynamic-message">ركز أكثر 💪</div>
+                <p class="block-desc">الصباح فقط. هنا تكتب وتحدد الخطوة القادمة لكل عميل أو فرصة.</p>
+                
+                <div class="specialized-counters">
+                    <div class="counter-item">
+                        <label>سكربتات إنشاء متاجر</label>
+                        <div class="counter-controls">
+                            <button class="minus" data-id="s1">-</button>
+                            <span id="s1-val">0</span>
+                            <button class="plus" data-id="s1">+</button>
+                        </div>
+                    </div>
+                    <div class="counter-item">
+                        <label>سكربتات تسويق متاجر</label>
+                        <div class="counter-controls">
+                            <button class="minus" data-id="s2">-</button>
+                            <span id="s2-val">0</span>
+                            <button class="plus" data-id="s2">+</button>
+                        </div>
+                    </div>
+                    <div class="counter-item">
+                        <label>سكربتات لعميل محتمل</label>
+                        <div class="counter-controls">
+                            <button class="minus" data-id="s3">-</button>
+                            <span id="s3-val">0</span>
+                            <button class="plus" data-id="s3">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-list">
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b1-t1">
+                        <span class="checkmark"></span>
+                        <span class="task-text">تحديث بنك الهوكات بأفضل أفكار اليوم</span>
+                    </label>
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b1-t2">
+                        <span class="checkmark"></span>
+                        <span class="task-text">تحديد الخطوة القادمة لكل عميل: سكربت / تصوير / تعديل / نشر / عرض سعر</span>
+                    </label>
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b1-t3">
+                        <span class="checkmark"></span>
+                        <span class="task-text">تنفيذ أو تفويض الخطوة لكل عميل — ولا عميل يتعطل</span>
+                    </label>
+                </div>
             </section>
 
-            <!-- 2. Content Engine -->
-            <section id="content-engine" class="dashboard-section">
-                <div class="section-header">
-                    <h2>🧠 محرك المحتوى</h2>
+            <!-- 3) BLOCK 2 — CONTENT POSTING -->
+            <section id="block-2" class="block-card">
+                <div class="block-header">
+                    <div class="title-group">
+                        <span class="block-num">2</span>
+                        <h2>المحتوى والنشر</h2>
+                        <span class="duration-badge">60–75 دقيقة</span>
+                    </div>
                 </div>
-                <div class="content-selector">
-                    <label>نوع المحتوى:</label>
-                    <select id="content-type" class="selector">
-                        <option value="stores">متاجر</option>
-                        <option value="marketing">تسويق</option>
+                <p class="block-desc">المحتوى هنا يخدم خدمتين فقط: بناء متجر جاهز للبيع، وتسويق متجر يجيب مبيعات.</p>
+                
+                <div class="focus-selector">
+                    <label>تركيز المحتوى:</label>
+                    <select id="content-focus" class="modern-select">
+                        <option value="stores">إنشاء المتاجر</option>
+                        <option value="marketing">تسويق المتاجر</option>
+                        <option value="mixed">مختلط</option>
                     </select>
                 </div>
-                <div class="task-list" data-block="content">
+
+                <div class="task-list">
                     <label class="task-item">
-                        <input type="checkbox" data-id="c1">
+                        <input type="checkbox" data-id="b2-t1" class="video-check">
                         <span class="checkmark"></span>
-                        <span class="task-text">كتابة 10 أفكار</span>
+                        <span class="task-text">نشر فيديو 1</span>
                     </label>
                     <label class="task-item">
-                        <input type="checkbox" data-id="c2">
+                        <input type="checkbox" data-id="b2-t2" class="video-check">
                         <span class="checkmark"></span>
-                        <span class="task-text">اختيار 3 أفكار</span>
+                        <span class="task-text">نشر فيديو 2</span>
                     </label>
                     <label class="task-item">
-                        <input type="checkbox" data-id="c3">
+                        <input type="checkbox" data-id="b2-t3">
                         <span class="checkmark"></span>
-                        <span class="task-text">كتابة Hook</span>
+                        <span class="task-text">نشر 3–5 ستوريات: الرحلة + الأرقام + الهدف</span>
                     </label>
                     <label class="task-item">
-                        <input type="checkbox" data-id="c4">
+                        <input type="checkbox" data-id="b2-t4">
                         <span class="checkmark"></span>
-                        <span class="task-text">تصوير فيديو</span>
+                        <span class="task-text">نشر فيديو بيع مباشر مع CTA واضح</span>
                     </label>
                     <label class="task-item">
-                        <input type="checkbox" data-id="c5">
+                        <input type="checkbox" data-id="b2-t5">
                         <span class="checkmark"></span>
-                        <span class="task-text">نشر فيديو</span>
+                        <span class="task-text">الرد على الرسائل والتعليقات بحد أقصى 20 دقيقة</span>
                     </label>
+                </div>
+
+                <div class="note-area">
+                    <label>أفكار اليوم / الهوكات</label>
+                    <textarea id="content-ideas" placeholder="أمثلة: 3 أخطاء تخلي متجر سلة يفشل... متى تحتاج تسويق..."></textarea>
                 </div>
             </section>
 
-            <!-- 3. Leads Pipeline (CRM) -->
-            <section id="leads-pipeline" class="dashboard-section">
-                <div class="section-header">
-                    <h2>💰 خط أنابيب العملاء (CRM)</h2>
-                    <button id="add-lead-btn" class="btn-primary">+ إضافة عميل جديد</button>
+            <!-- 4) BLOCK 3 — OUTREACH & PIPELINE -->
+            <section id="block-3" class="block-card">
+                <div class="block-header">
+                    <div class="title-group">
+                        <span class="block-num">3</span>
+                        <h2>التواصل وخط المبيعات</h2>
+                        <span class="duration-badge">90–120 دقيقة</span>
+                    </div>
                 </div>
+                <p class="block-desc">ممنوع الريلز. فقط رسائل، متابعات، دراسة حالة، ومكالمة.</p>
                 
-                <!-- Add Lead Modal -->
-                <div id="add-lead-modal" class="modal hidden">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h3>إضافة عميل جديد</h3>
-                            <button class="modal-close">&times;</button>
+                <div class="specialized-counters">
+                    <div class="counter-item">
+                        <label>رسائل DM جديدة</label>
+                        <div class="counter-controls">
+                            <button class="minus" data-id="dm">-</button>
+                            <span id="dm-val">0</span>
+                            <button class="plus" data-id="dm">+</button>
                         </div>
-                        <form id="add-lead-form">
-                            <div class="form-group">
-                                <label>الاسم</label>
-                                <input type="text" id="lead-name" placeholder="اسم العميل" required>
-                            </div>
-                            <div class="form-group">
-                                <label>نوع الخدمة</label>
-                                <select id="lead-service" required>
-                                    <option value="">اختر خدمة</option>
-                                    <option value="store">إنشاء متجر</option>
-                                    <option value="marketing">تسويق</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>الحالة</label>
-                                <select id="lead-status" required>
-                                    <option value="new">جديد</option>
-                                    <option value="interested">مهتم</option>
-                                    <option value="negotiation">تفاوض</option>
-                                    <option value="closed">مغلق</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="btn-primary">إضافة</button>
-                        </form>
+                    </div>
+                    <div class="counter-item">
+                        <label>متابعات</label>
+                        <div class="counter-controls">
+                            <button class="minus" data-id="follow">-</button>
+                            <span id="follow-val">0</span>
+                            <button class="plus" data-id="follow">+</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Kanban Board -->
-                <div class="kanban-board">
-                    <div class="kanban-column" data-status="new">
-                        <div class="column-header">جديد</div>
-                        <div class="leads-list" id="leads-new"></div>
-                    </div>
-                    <div class="kanban-column" data-status="interested">
-                        <div class="column-header">مهتم</div>
-                        <div class="leads-list" id="leads-interested"></div>
-                    </div>
-                    <div class="kanban-column" data-status="negotiation">
-                        <div class="column-header">تفاوض</div>
-                        <div class="leads-list" id="leads-negotiation"></div>
-                    </div>
-                    <div class="kanban-column" data-status="closed">
-                        <div class="column-header">مغلق</div>
-                        <div class="leads-list" id="leads-closed"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 4. Outreach System -->
-            <section id="outreach" class="dashboard-section">
-                <div class="section-header">
-                    <h2>📲 نظام التواصل</h2>
-                </div>
-                <div class="outreach-counter">
-                    <label>عدد الرسائل اليوم:</label>
-                    <div class="counter-display">
-                        <span id="messages-count">0</span>
-                    </div>
-                </div>
-                <div class="task-list" data-block="outreach">
+                <div class="task-list">
                     <label class="task-item">
-                        <input type="checkbox" data-id="o1">
+                        <input type="checkbox" data-id="b3-t1">
                         <span class="checkmark"></span>
-                        <span class="task-text">20 رسالة DM</span>
+                        <span class="task-text">إرسال دراسة حالة مسجلة أو تحليل متجر</span>
                     </label>
                     <label class="task-item">
-                        <input type="checkbox" data-id="o2">
+                        <input type="checkbox" data-id="b3-t2">
                         <span class="checkmark"></span>
-                        <span class="task-text">10 ردود</span>
+                        <span class="task-text">مكالمة مبيعات واحدة أو تدريب سكربت 30 دقيقة</span>
+                    </label>
+                </div>
+
+                <div class="script-box">
+                    <label>سكربت رسالة مختصر</label>
+                    <div class="script-content">
+                        لاحظت متجرك، وفيه نقطة بسيطة لو تعدلت ممكن ترفع فرص التحويل. إذا ودك أرسل لك ملاحظة سريعة على الخاص.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5) BLOCK 4 — STUDY & MASTERY -->
+            <section id="block-4" class="block-card">
+                <div class="block-header">
+                    <div class="title-group">
+                        <span class="block-num">4</span>
+                        <h2>الدراسة والتطوير</h2>
+                        <span class="duration-badge">90–120 دقيقة</span>
+                    </div>
+                </div>
+                <div class="task-list">
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b4-t1">
+                        <span class="checkmark"></span>
+                        <span class="task-text">قراءة 45–60 دقيقة: السوق / البيانات / الأنظمة</span>
                     </label>
                     <label class="task-item">
-                        <input type="checkbox" data-id="o3">
+                        <input type="checkbox" data-id="b4-t2">
                         <span class="checkmark"></span>
-                        <span class="task-text">5 تعليقات</span>
+                        <span class="task-text">إضافة نقطة معرفة واحدة لقاعدة بياناتك</span>
+                    </label>
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b4-t3">
+                        <span class="checkmark"></span>
+                        <span class="task-text">تعلم Meta Ads / صفحات الهبوط / سلوك العميل السعودي</span>
+                    </label>
+                </div>
+                <div class="note-area">
+                    <label>نقاط التطوير لليوم</label>
+                    <textarea id="study-notes" placeholder="ماذا تعلمت اليوم؟"></textarea>
+                </div>
+            </section>
+
+            <!-- 6) BLOCK 5 — SYSTEMS & TEAM -->
+            <section id="block-5" class="block-card">
+                <div class="block-header">
+                    <div class="title-group">
+                        <span class="block-num">5</span>
+                        <h2>الأنظمة والفريق</h2>
+                        <span class="duration-badge">45–60 دقيقة</span>
+                    </div>
+                </div>
+                <div class="task-list">
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b5-t1">
+                        <span class="checkmark"></span>
+                        <span class="task-text">مراجعة 1–2 فيديو على SOP واضح</span>
+                    </label>
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b5-t2">
+                        <span class="checkmark"></span>
+                        <span class="task-text">تحسين SOP واحد: محتوى / مبيعات / بيانات</span>
+                    </label>
+                    <label class="task-item">
+                        <input type="checkbox" data-id="b5-t3">
+                        <span class="checkmark"></span>
+                        <span class="task-text">مشاركة التحديث مع الفريق وتخزينه</span>
                     </label>
                 </div>
             </section>
 
-            <!-- 5. Offers -->
-            <section id="offers" class="dashboard-section">
-                <div class="section-header">
-                    <h2>💼 العروض</h2>
-                </div>
-                <div class="offers-container">
-                    <div class="offer-card">
-                        <h3>🏪 إنشاء متجر جاهز</h3>
-                        <p class="offer-desc">خلال 7 أيام فقط</p>
-                        <div class="task-list" data-block="offer1">
-                            <label class="task-item">
-                                <input type="checkbox" data-id="of1">
-                                <span class="checkmark"></span>
-                                <span class="task-text">تطوير العرض</span>
-                            </label>
-                            <label class="task-item">
-                                <input type="checkbox" data-id="of2">
-                                <span class="checkmark"></span>
-                                <span class="task-text">تحسين CTA</span>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="offer-card">
-                        <h3>📈 إدارة التسويق</h3>
-                        <p class="offer-desc">زيادة المبيعات والعملاء</p>
-                        <div class="task-list" data-block="offer2">
-                            <label class="task-item">
-                                <input type="checkbox" data-id="of3">
-                                <span class="checkmark"></span>
-                                <span class="task-text">تطوير العرض</span>
-                            </label>
-                            <label class="task-item">
-                                <input type="checkbox" data-id="of4">
-                                <span class="checkmark"></span>
-                                <span class="task-text">تحسين CTA</span>
-                            </label>
-                        </div>
+            <!-- 7) BLOCK 6 — TRACKING & REFLECTION -->
+            <section id="block-6" class="block-card reflection">
+                <div class="block-header">
+                    <div class="title-group">
+                        <span class="block-num">6</span>
+                        <h2>التتبع والتقييم</h2>
+                        <span class="duration-badge">20–25 دقيقة</span>
                     </div>
                 </div>
-            </section>
-
-            <!-- 6. Sales Tracking -->
-            <section id="sales-tracking" class="dashboard-section">
-                <div class="section-header">
-                    <h2>📈 تتبع المبيعات</h2>
-                </div>
-                <div class="sales-stats">
-                    <div class="stat-box">
-                        <label>عدد العملاء المحتملين</label>
-                        <div class="stat-input">
-                            <input type="number" id="potential-leads" placeholder="0" min="0">
-                        </div>
-                    </div>
-                    <div class="stat-box">
-                        <label>عدد المحادثات</label>
-                        <div class="stat-input">
-                            <input type="number" id="conversations" placeholder="0" min="0">
-                        </div>
-                    </div>
-                    <div class="stat-box">
-                        <label>عدد الصفقات</label>
-                        <div class="stat-input">
-                            <input type="number" id="deals" placeholder="0" min="0">
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 7. Daily Review -->
-            <section id="daily-review" class="dashboard-section">
-                <div class="section-header">
-                    <h2>📊 التقييم اليومي</h2>
-                </div>
-                <div class="review-questions">
-                    <div class="review-item">
+                <div class="reflection-grid">
+                    <div class="input-group">
                         <label>كم عميل تواصلت معه؟</label>
-                        <input type="number" id="review-contacts" placeholder="0" min="0">
+                        <input type="number" id="ref-contacts" min="0">
                     </div>
-                    <div class="review-item">
+                    <div class="input-group">
                         <label>كم عرض أرسلت؟</label>
-                        <input type="number" id="review-offers" placeholder="0" min="0">
+                        <input type="number" id="ref-offers" min="0">
                     </div>
-                    <div class="review-item">
+                    <div class="input-group">
+                        <label>كم صفقة قربت؟</label>
+                        <input type="number" id="ref-deals" min="0">
+                    </div>
+                    <div class="input-group">
                         <label>هل نشرت محتوى؟</label>
-                        <select id="review-content">
-                            <option value="">اختر</option>
-                            <option value="yes">نعم</option>
+                        <select id="ref-posted">
                             <option value="no">لا</option>
+                            <option value="yes">نعم</option>
                         </select>
                     </div>
-                    <div class="review-item">
-                        <label>كم صفقة قربت؟</label>
-                        <input type="number" id="review-deals" placeholder="0" min="0">
+                </div>
+                <div class="note-area">
+                    <label>كيف أخلي بكرة 5/5؟</label>
+                    <textarea id="tomorrow-plan" placeholder="قرارات الغد..."></textarea>
+                </div>
+            </section>
+
+            <!-- 8) CLIENT PIPELINE / CRM -->
+            <section id="crm-section" class="block-card crm-full">
+                <div class="block-header">
+                    <div class="title-group">
+                        <h2>خط العملاء</h2>
+                        <span class="subtitle">كل فرصة لازم يكون لها خطوة قادمة اليوم</span>
+                    </div>
+                    <button id="add-lead-btn" class="btn-primary">+ إضافة عميل / فرصة</button>
+                </div>
+
+                <div class="kanban-board">
+                    <div class="kanban-col" data-status="new">
+                        <div class="col-header">جديد</div>
+                        <div class="leads-container" id="leads-new"></div>
+                    </div>
+                    <div class="kanban-col" data-status="interested">
+                        <div class="col-header">مهتم</div>
+                        <div class="leads-container" id="leads-interested"></div>
+                    </div>
+                    <div class="kanban-col" data-status="negotiation">
+                        <div class="col-header">تفاوض</div>
+                        <div class="leads-container" id="leads-negotiation"></div>
+                    </div>
+                    <div class="kanban-col" data-status="closed">
+                        <div class="col-header">مغلق</div>
+                        <div class="leads-container" id="leads-closed"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9) EXECUTION MODE / FOCUS -->
+            <section id="focus-mode" class="block-card focus-mode">
+                <div class="block-header">
+                    <h2>وضع التنفيذ</h2>
+                </div>
+                <div class="focus-grid">
+                    <div class="forbidden-card">
+                        <h3>الممنوع الآن 🚫</h3>
+                        <ul>
+                            <li>الجوال</li>
+                            <li>واتساب</li>
+                            <li>إنستقرام</li>
+                            <li>الإيميل</li>
+                        </ul>
+                    </div>
+                    <div class="timer-card">
+                        <h3>مؤقت التركيز ⏱</h3>
+                        <div class="big-timer" id="big-timer-display">60:00</div>
+                        <div class="timer-actions">
+                            <button id="big-start-timer" class="btn-primary">ابدأ التركيز</button>
+                            <button id="big-reset-timer" class="btn-secondary">إعادة</button>
+                        </div>
                     </div>
                 </div>
             </section>
         </main>
 
-        <!-- Bottom Navigation -->
+        <!-- MODAL FOR ADDING LEAD -->
+        <div id="lead-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>إضافة عميل جديد</h3>
+                    <button id="close-modal" class="close-btn">&times;</button>
+                </div>
+                <form id="lead-form">
+                    <div class="form-group">
+                        <label>الاسم</label>
+                        <input type="text" id="lead-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>نوع الخدمة</label>
+                        <select id="lead-service">
+                            <option value="إنشاء متجر">إنشاء متجر</option>
+                            <option value="تسويق إلكتروني">تسويق إلكتروني</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>القيمة المتوقعة</label>
+                        <input type="number" id="lead-value">
+                    </div>
+                    <div class="form-group">
+                        <label>الخطوة القادمة</label>
+                        <input type="text" id="lead-next-step" placeholder="مثلاً: إرسال عرض سعر">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">حفظ العميل</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STICKY BOTTOM NAV -->
         <nav class="bottom-nav">
-            <a href="#daily-score" class="nav-item active">
-                <span class="nav-icon">🏠</span>
-                <span class="nav-label">الرئيسية</span>
-            </a>
-            <a href="#content-engine" class="nav-item">
-                <span class="nav-icon">🧠</span>
-                <span class="nav-label">المحتوى</span>
-            </a>
-            <a href="#leads-pipeline" class="nav-item">
-                <span class="nav-icon">👥</span>
-                <span class="nav-label">العملاء</span>
-            </a>
-            <a href="#daily-review" class="nav-item">
-                <span class="nav-icon">📋</span>
-                <span class="nav-label">التقييم</span>
-            </a>
+            <a href="#" class="nav-item active" data-target="hero-section">الرئيسية</a>
+            <a href="#block-2" class="nav-item" data-target="block-2">المحتوى</a>
+            <a href="#crm-section" class="nav-item" data-target="crm-section">العملاء</a>
+            <a href="#block-6" class="nav-item" data-target="block-6">التقييم</a>
         </nav>
     </div>
 

@@ -1,18 +1,32 @@
 // ============================================
-// SALES OPERATING SYSTEM - MAIN SCRIPT
+// HARD EXECUTION DAY OS - MOHAMMED ALARBI
 // ============================================
 
-class SalesOS {
+class ExecutionOS {
     constructor() {
-        this.leads = [];
         this.tasks = {};
-        this.stats = {
-            potentialLeads: 0,
-            conversations: 0,
-            deals: 0
+        this.counters = {
+            s1: 0, s2: 0, s3: 0,
+            dm: 0, follow: 0
         };
-        this.review = {};
-        
+        this.leads = [];
+        this.notes = {
+            contentIdeas: '',
+            studyNotes: '',
+            tomorrowPlan: ''
+        };
+        this.reflection = {
+            contacts: 0,
+            offers: 0,
+            deals: 0,
+            posted: 'no'
+        };
+        this.timer = {
+            timeLeft: 3600,
+            isRunning: false,
+            interval: null
+        };
+
         this.init();
     }
 
@@ -24,40 +38,30 @@ class SalesOS {
     }
 
     // ============================================
-    // DATA MANAGEMENT
+    // DATA PERSISTENCE
     // ============================================
 
     loadData() {
-        // Load tasks
-        const savedTasks = localStorage.getItem('alarbi_sales_tasks');
-        if (savedTasks) {
-            this.tasks = JSON.parse(savedTasks);
-        }
-
-        // Load leads
-        const savedLeads = localStorage.getItem('alarbi_sales_leads');
-        if (savedLeads) {
-            this.leads = JSON.parse(savedLeads);
-        }
-
-        // Load stats
-        const savedStats = localStorage.getItem('alarbi_sales_stats');
-        if (savedStats) {
-            this.stats = JSON.parse(savedStats);
-        }
-
-        // Load review
-        const savedReview = localStorage.getItem('alarbi_sales_review');
-        if (savedReview) {
-            this.review = JSON.parse(savedReview);
+        const saved = localStorage.getItem('alarbi_hed_os');
+        if (saved) {
+            const data = JSON.parse(saved);
+            this.tasks = data.tasks || {};
+            this.counters = data.counters || this.counters;
+            this.leads = data.leads || [];
+            this.notes = data.notes || this.notes;
+            this.reflection = data.reflection || this.reflection;
         }
     }
 
     saveData() {
-        localStorage.setItem('alarbi_sales_tasks', JSON.stringify(this.tasks));
-        localStorage.setItem('alarbi_sales_leads', JSON.stringify(this.leads));
-        localStorage.setItem('alarbi_sales_stats', JSON.stringify(this.stats));
-        localStorage.setItem('alarbi_sales_review', JSON.stringify(this.review));
+        const data = {
+            tasks: this.tasks,
+            counters: this.counters,
+            leads: this.leads,
+            notes: this.notes,
+            reflection: this.reflection
+        };
+        localStorage.setItem('alarbi_hed_os', JSON.stringify(data));
     }
 
     // ============================================
@@ -65,194 +69,211 @@ class SalesOS {
     // ============================================
 
     setupEventListeners() {
-        // Checkbox listeners
-        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-            checkbox.addEventListener('change', (e) => this.handleCheckboxChange(e));
+        // Checkboxes
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = this.tasks[cb.dataset.id] || false;
+            cb.addEventListener('change', (e) => {
+                this.tasks[e.target.dataset.id] = e.target.checked;
+                this.saveData();
+                this.updateUI();
+            });
         });
 
-        // Add lead button
+        // Counters
+        document.querySelectorAll('.plus').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.counters[btn.dataset.id]++;
+                this.saveData();
+                this.updateUI();
+            });
+        });
+
+        document.querySelectorAll('.minus').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (this.counters[btn.dataset.id] > 0) {
+                    this.counters[btn.dataset.id]--;
+                    this.saveData();
+                    this.updateUI();
+                }
+            });
+        });
+
+        // Textareas & Inputs
+        const bindInput = (id, obj, key) => {
+            const el = document.getElementById(id);
+            el.value = obj[key] || '';
+            el.addEventListener('input', (e) => {
+                obj[key] = e.target.value;
+                this.saveData();
+            });
+        };
+
+        bindInput('content-ideas', this.notes, 'contentIdeas');
+        bindInput('study-notes', this.notes, 'studyNotes');
+        bindInput('tomorrow-plan', this.notes, 'tomorrowPlan');
+        bindInput('ref-contacts', this.reflection, 'contacts');
+        bindInput('ref-offers', this.reflection, 'offers');
+        bindInput('ref-deals', this.reflection, 'deals');
+        bindInput('ref-posted', this.reflection, 'posted');
+
+        // CRM Modal
         document.getElementById('add-lead-btn').addEventListener('click', () => {
-            this.openAddLeadModal();
+            document.getElementById('lead-modal').classList.remove('hidden');
         });
 
-        // Add lead form
-        document.getElementById('add-lead-form').addEventListener('submit', (e) => {
+        document.getElementById('close-modal').addEventListener('click', () => {
+            document.getElementById('lead-modal').classList.add('hidden');
+        });
+
+        document.getElementById('lead-form').addEventListener('submit', (e) => {
             e.preventDefault();
             this.addLead();
         });
 
-        // Modal close button
-        document.querySelector('.modal-close').addEventListener('click', () => {
-            this.closeAddLeadModal();
-        });
+        // Timer
+        const startBtn = document.getElementById('start-timer');
+        const bigStartBtn = document.getElementById('big-start-timer');
+        const resetBtn = document.getElementById('reset-timer');
+        const bigResetBtn = document.getElementById('big-reset-timer');
 
-        // Modal background click
-        document.getElementById('add-lead-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'add-lead-modal') {
-                this.closeAddLeadModal();
+        const toggleTimer = () => {
+            if (this.timer.isRunning) {
+                this.stopTimer();
+                startBtn.textContent = 'ابدأ';
+                bigStartBtn.textContent = 'ابدأ التركيز';
+            } else {
+                this.startTimer();
+                startBtn.textContent = 'توقف';
+                bigStartBtn.textContent = 'توقف';
             }
-        });
+        };
 
-        // Stats input listeners
-        document.getElementById('potential-leads').addEventListener('change', (e) => {
-            this.stats.potentialLeads = parseInt(e.target.value) || 0;
-            this.saveData();
-            this.updateUI();
-        });
+        startBtn.addEventListener('click', toggleTimer);
+        bigStartBtn.addEventListener('click', toggleTimer);
+        
+        const resetTimer = () => {
+            this.stopTimer();
+            this.timer.timeLeft = 3600;
+            this.updateTimerDisplay();
+            startBtn.textContent = 'ابدأ';
+            bigStartBtn.textContent = 'ابدأ التركيز';
+        };
 
-        document.getElementById('conversations').addEventListener('change', (e) => {
-            this.stats.conversations = parseInt(e.target.value) || 0;
-            this.saveData();
-            this.updateUI();
-        });
+        resetBtn.addEventListener('click', resetTimer);
+        bigResetBtn.addEventListener('click', resetTimer);
 
-        document.getElementById('deals').addEventListener('change', (e) => {
-            this.stats.deals = parseInt(e.target.value) || 0;
-            this.saveData();
-            this.updateUI();
-        });
-
-        // Review input listeners
-        document.getElementById('review-contacts').addEventListener('change', (e) => {
-            this.review.contacts = parseInt(e.target.value) || 0;
-            this.saveData();
-        });
-
-        document.getElementById('review-offers').addEventListener('change', (e) => {
-            this.review.offers = parseInt(e.target.value) || 0;
-            this.saveData();
-        });
-
-        document.getElementById('review-content').addEventListener('change', (e) => {
-            this.review.content = e.target.value;
-            this.saveData();
-        });
-
-        document.getElementById('review-deals').addEventListener('change', (e) => {
-            this.review.deals = parseInt(e.target.value) || 0;
-            this.saveData();
-        });
-
-        // Bottom nav smooth scroll
-        document.querySelectorAll('.nav-item').forEach(anchor => {
-            anchor.addEventListener('click', (e) => {
-                const href = anchor.getAttribute('href');
-                if (href !== '#') {
-                    e.preventDefault();
-                    document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
-                    this.updateActiveNav(href);
+        // Nav
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.getElementById(item.getAttribute('href').substring(1));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                    item.classList.add('active');
                 }
             });
         });
     }
 
-    handleCheckboxChange(e) {
-        const id = e.target.getAttribute('data-id');
-        this.tasks[id] = e.target.checked;
-        this.saveData();
-        this.updateUI();
-    }
-
     // ============================================
-    // LEADS MANAGEMENT (CRM)
+    // CRM LOGIC
     // ============================================
-
-    openAddLeadModal() {
-        document.getElementById('add-lead-modal').classList.remove('hidden');
-    }
-
-    closeAddLeadModal() {
-        document.getElementById('add-lead-modal').classList.add('hidden');
-        document.getElementById('add-lead-form').reset();
-    }
 
     addLead() {
-        const name = document.getElementById('lead-name').value;
-        const service = document.getElementById('lead-service').value;
-        const status = document.getElementById('lead-status').value;
-
-        if (!name || !service || !status) return;
-
         const lead = {
             id: Date.now(),
-            name,
-            service,
-            status,
-            createdAt: new Date().toLocaleDateString('ar-SA')
+            name: document.getElementById('lead-name').value,
+            service: document.getElementById('lead-service').value,
+            value: document.getElementById('lead-value').value,
+            nextStep: document.getElementById('lead-next-step').value,
+            status: 'new',
+            movedToday: false
         };
 
         this.leads.push(lead);
         this.saveData();
         this.renderLeads();
-        this.closeAddLeadModal();
+        document.getElementById('lead-modal').classList.add('hidden');
+        document.getElementById('lead-form').reset();
         this.updateUI();
     }
 
-    deleteLead(leadId) {
-        this.leads = this.leads.filter(lead => lead.id !== leadId);
-        this.saveData();
-        this.renderLeads();
-        this.updateUI();
-    }
-
-    moveLead(leadId, newStatus) {
-        const lead = this.leads.find(l => l.id === leadId);
-        if (lead) {
-            lead.status = newStatus;
+    moveLead(id) {
+        const lead = this.leads.find(l => l.id === id);
+        const stages = ['new', 'interested', 'negotiation', 'closed'];
+        const currentIndex = stages.indexOf(lead.status);
+        
+        if (currentIndex < stages.length - 1) {
+            lead.status = stages[currentIndex + 1];
+            lead.movedToday = true;
             this.saveData();
             this.renderLeads();
             this.updateUI();
         }
     }
 
-    renderLeads() {
-        // Clear all columns
-        ['new', 'interested', 'negotiation', 'closed'].forEach(status => {
-            document.getElementById(`leads-${status}`).innerHTML = '';
-        });
+    deleteLead(id) {
+        this.leads = this.leads.filter(l => l.id !== id);
+        this.saveData();
+        this.renderLeads();
+        this.updateUI();
+    }
 
-        // Render leads in their columns
+    renderLeads() {
+        const containers = {
+            new: document.getElementById('leads-new'),
+            interested: document.getElementById('leads-interested'),
+            negotiation: document.getElementById('leads-negotiation'),
+            closed: document.getElementById('leads-closed')
+        };
+
+        Object.values(containers).forEach(c => c.innerHTML = '');
+
         this.leads.forEach(lead => {
-            const leadCard = document.createElement('div');
-            leadCard.className = 'lead-card';
-            leadCard.draggable = true;
-            leadCard.innerHTML = `
-                <div class="lead-name">${lead.name}</div>
-                <div class="lead-service">${lead.service === 'store' ? '🏪 متجر' : '📈 تسويق'}</div>
+            const card = document.createElement('div');
+            card.className = 'lead-card';
+            card.innerHTML = `
+                <h4>${lead.name}</h4>
+                <div class="lead-meta">${lead.service} | ${lead.value || 0} ر.س</div>
+                <div class="lead-next">الخطوة: ${lead.nextStep || 'لا يوجد'}</div>
                 <div class="lead-actions">
-                    <button class="lead-delete" onclick="salesOS.deleteLead(${lead.id})">حذف</button>
+                    <button class="btn-small btn-move" onclick="executionOS.moveLead(${lead.id})">تحريك</button>
+                    <button class="btn-small btn-del" onclick="executionOS.deleteLead(${lead.id})">حذف</button>
                 </div>
             `;
-
-            // Drag events
-            leadCard.addEventListener('dragstart', (e) => {
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('leadId', lead.id);
-            });
-
-            document.getElementById(`leads-${lead.status}`).appendChild(leadCard);
+            containers[lead.status].appendChild(card);
         });
+    }
 
-        // Setup drop zones
-        ['new', 'interested', 'negotiation', 'closed'].forEach(status => {
-            const column = document.getElementById(`leads-${status}`);
-            column.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                column.style.background = 'rgba(168, 85, 247, 0.1)';
-            });
+    // ============================================
+    // TIMER LOGIC
+    // ============================================
 
-            column.addEventListener('dragleave', () => {
-                column.style.background = '';
-            });
+    startTimer() {
+        this.timer.isRunning = true;
+        this.timer.interval = setInterval(() => {
+            if (this.timer.timeLeft > 0) {
+                this.timer.timeLeft--;
+                this.updateTimerDisplay();
+            } else {
+                this.stopTimer();
+                alert('انتهى وقت التركيز! خذ استراحة قصيرة.');
+            }
+        }, 1000);
+    }
 
-            column.addEventListener('drop', (e) => {
-                e.preventDefault();
-                const leadId = parseInt(e.dataTransfer.getData('leadId'));
-                this.moveLead(leadId, status);
-                column.style.background = '';
-            });
-        });
+    stopTimer() {
+        this.timer.isRunning = false;
+        clearInterval(this.timer.interval);
+    }
+
+    updateTimerDisplay() {
+        const mins = Math.floor(this.timer.timeLeft / 60);
+        const secs = this.timer.timeLeft % 60;
+        const display = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        document.getElementById('timer-display').textContent = display;
+        document.getElementById('big-timer-display').textContent = display;
     }
 
     // ============================================
@@ -260,107 +281,39 @@ class SalesOS {
     // ============================================
 
     updateUI() {
-        this.updateProgressBar();
-        this.updateDynamicMessage();
-        this.updateStats();
-        this.updateCounters();
-        this.restoreInputValues();
-    }
-
-    updateProgressBar() {
-        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-        const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
-        const percentage = Math.round((checkedCount / checkboxes.length) * 100) || 0;
-
-        document.getElementById('tasks-percentage').textContent = `${percentage}%`;
-        document.getElementById('tasks-progress').style.width = `${percentage}%`;
-    }
-
-    updateDynamicMessage() {
-        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-        const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
-        const percentage = Math.round((checkedCount / checkboxes.length) * 100) || 0;
-
-        const messageEl = document.getElementById('dynamic-message');
-        
-        if (percentage >= 80) {
-            messageEl.textContent = '🔥 أنت شغال صح اليوم';
-            messageEl.style.borderLeftColor = '#22c55e';
-            messageEl.style.background = 'rgba(34, 197, 94, 0.1)';
-        } else if (percentage >= 40) {
-            messageEl.textContent = 'استمر يا بطل 💪';
-            messageEl.style.borderLeftColor = '#3b82f6';
-            messageEl.style.background = 'rgba(59, 130, 246, 0.1)';
-        } else {
-            messageEl.textContent = 'ركز أكثر 💪';
-            messageEl.style.borderLeftColor = '#a855f7';
-            messageEl.style.background = 'rgba(168, 85, 247, 0.1)';
-        }
-    }
-
-    updateStats() {
-        const leadsAdded = this.leads.filter(l => {
-            const createdAt = new Date(l.createdAt);
-            const today = new Date();
-            return createdAt.toDateString() === today.toDateString();
-        }).length;
-
-        document.getElementById('leads-today').textContent = leadsAdded;
-        document.getElementById('conversations-count').textContent = this.stats.conversations;
-        document.getElementById('deals-progress').textContent = this.leads.filter(l => l.status === 'negotiation').length;
-    }
-
-    updateCounters() {
-        // Count completed outreach tasks
-        const outreachTasks = ['o1', 'o2', 'o3'];
-        const completedOutreach = outreachTasks.filter(id => this.tasks[id]).length;
-        document.getElementById('messages-count').textContent = completedOutreach * 10;
-    }
-
-    restoreInputValues() {
-        document.getElementById('potential-leads').value = this.stats.potentialLeads || 0;
-        document.getElementById('conversations').value = this.stats.conversations || 0;
-        document.getElementById('deals').value = this.stats.deals || 0;
-
-        document.getElementById('review-contacts').value = this.review.contacts || 0;
-        document.getElementById('review-offers').value = this.review.offers || 0;
-        document.getElementById('review-content').value = this.review.content || '';
-        document.getElementById('review-deals').value = this.review.deals || 0;
-    }
-
-    updateActiveNav(sectionId) {
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.classList.remove('active');
-            if (item.getAttribute('href') === sectionId) {
-                item.classList.add('active');
-            }
+        // Update Counters
+        Object.keys(this.counters).forEach(id => {
+            const el = document.getElementById(`${id}-val`);
+            if (el) el.textContent = this.counters[id];
         });
+
+        // Update KPIs
+        const totalTasks = document.querySelectorAll('input[type="checkbox"]').length;
+        const completedTasks = Object.values(this.tasks).filter(v => v).length;
+        const progress = Math.round((completedTasks / totalTasks) * 100) || 0;
+
+        document.getElementById('overall-progress').textContent = `${progress}%`;
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+
+        const videoChecks = document.querySelectorAll('.video-check:checked').length;
+        document.getElementById('videos-count').textContent = `${videoChecks} / 2`;
+        
+        document.getElementById('messages-count').textContent = `${this.counters.dm} / 20`;
+        
+        const movedCount = this.leads.filter(l => l.movedToday).length;
+        document.getElementById('moved-leads').textContent = movedCount;
+
+        // Smart Message
+        const msgEl = document.getElementById('smart-message');
+        if (progress >= 80) msgEl.textContent = '🔥 مستوى عالي اليوم';
+        else if (progress >= 40) msgEl.textContent = 'ممتاز، كمل الدفع';
+        else msgEl.textContent = 'ركز أكثر 💪';
     }
 }
 
-// ============================================
-// INITIALIZE APP
-// ============================================
-
-let salesOS;
-
+// Initialize Global Instance
+let executionOS;
 document.addEventListener('DOMContentLoaded', () => {
-    salesOS = new SalesOS();
-});
-
-// Handle scroll to update active nav
-window.addEventListener('scroll', () => {
-    const sections = ['daily-score', 'content-engine', 'leads-pipeline', 'daily-review'];
-    
-    sections.forEach(sectionId => {
-        const section = document.getElementById(sectionId);
-        const rect = section.getBoundingClientRect();
-        
-        if (rect.top <= 150 && rect.bottom >= 150) {
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.remove('active');
-            });
-            document.querySelector(`a[href="#${sectionId}"]`).classList.add('active');
-        }
-    });
+    executionOS = new ExecutionOS();
+    window.executionOS = executionOS; // For inline onclick events
 });
